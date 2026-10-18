@@ -20,7 +20,7 @@ const config = {
   REQUEST_DELAY: parseInt(process.env.REQUEST_DELAY) || 1000,
   MAX_RETRIES: parseInt(process.env.MAX_RETRIES) || 3,
   TIMEOUT: parseInt(process.env.TIMEOUT) || 10000,
-  USER_AGENT: process.env.USER_AGENT || "Mozilla/5.0 (DistroWatch Scraper)",
+  USER_AGENT: process.env.USER_AGENT || "curl/8.5.0",
   
   // Computed paths
   get IMAGE_DIR() { return path.join(this.OUTPUT_DIR, "images"); },
