@@ -118,6 +118,8 @@ The scraper extracts data from multiple sections of each DistroWatch distributio
 
 Note: `defaultDesktop`, `installation`, and `defaultBrowser` fields are extracted from the latest version in the feature comparison table. These fields may be `null` if not available for a distribution.
 
+If DistroWatch responds with HTTP 403, it is refusing the request. The scraper stops immediately rather than retrying; configure access only through a source or method that DistroWatch permits. Changing the User-Agent or retrying does not guarantee access.
+
 ## Command Line Options
 
 The scraper supports several command line options for flexible operation:

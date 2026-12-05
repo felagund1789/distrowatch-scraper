@@ -6,6 +6,10 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const config = require('./config');
 
+function isAccessDenied(error) {
+  return error.response?.status === 403;
+}
+
 /**
  * Fetch HTML content from URL with retry logic
  */
@@ -19,6 +23,11 @@ async function fetchHTML(url, retryCount = 0) {
     });
     return response.data;
   } catch (error) {
+    if (isAccessDenied(error)) {
+      console.error(`❌ Access denied (HTTP 403) for ${url}. Stopping without retrying; the site is refusing this request.`);
+      throw error;
+    }
+
     if (retryCount < config.MAX_RETRIES) {
       console.log(`⚠️  HTTP request failed, retrying (${retryCount + 1}/${config.MAX_RETRIES})...`);
       await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
@@ -262,6 +271,10 @@ async function fetchAllDistroSlugs(retryCount = 0) {
     console.log(`📊 Found ${sortedSlugs.length} distributions`);
     return sortedSlugs;
   } catch (error) {
+    if (isAccessDenied(error)) {
+      throw error;
+    }
+
     if (retryCount < config.MAX_RETRIES) {
       console.log(`⚠️  Failed to fetch distribution list, retrying (${retryCount + 1}/${config.MAX_RETRIES})...`);
       await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
@@ -280,6 +293,10 @@ async function scrapeDistro(slug, retryCount = 0) {
   try {
     return await scrapeDistroInternal(slug);
   } catch (error) {
+    if (isAccessDenied(error)) {
+      throw error;
+    }
+
     if (retryCount < config.MAX_RETRIES) {
       console.log(`⚠️  Scraping failed for ${slug}, retrying (${retryCount + 1}/${config.MAX_RETRIES})...`);
       await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
